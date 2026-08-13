@@ -9,15 +9,15 @@ import type { INode } from '@nextcloud/files'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit as emitEventBus } from '@nextcloud/event-bus'
 import { t } from '@nextcloud/l10n'
-import { onBeforeMount, onMounted, ref } from 'vue'
+import { onMounted, ref, useTemplateRef } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDateTime from '@nextcloud/vue/components/NcDateTime'
 import NcDateTimePickerNative from '@nextcloud/vue/components/NcDateTimePickerNative'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import { useReminderDate } from '../composables/useReminderDate.ts'
 import { clearReminder, setReminder } from '../services/reminderService.ts'
 import { logger } from '../shared/logger.ts'
-import { getInitialCustomDueDate } from '../shared/utils.ts'
 
 const props = defineProps<{
 	node: INode
@@ -27,29 +27,15 @@ const emit = defineEmits<{
 	close: [void]
 }>()
 
-const hasDueDate = ref(false)
-const opened = ref(false)
-const isValid = ref(true)
-const customDueDate = ref<Date>()
-const nowDate = ref(new Date())
+const { hasDueDate, customDueDate, nowDate, isValid } = useReminderDate(props.node)
 
-onBeforeMount(() => {
-	const dueDate = props.node.attributes['reminder-due-date']
-		? new Date(props.node.attributes['reminder-due-date'])
-		: undefined
-
-	hasDueDate.value = Boolean(dueDate)
-	isValid.value = true
-	opened.value = true
-	customDueDate.value = dueDate ?? getInitialCustomDueDate()
-	nowDate.value = new Date()
-})
+const opened = ref(true)
+const picker = useTemplateRef('picker')
 
 onMounted(() => {
-	const input = document.getElementById('set-custom-reminder') as HTMLInputElement
-	input.focus()
+	picker.value?.focus?.()
 	if (!hasDueDate.value) {
-		input.showPicker()
+		picker.value?.showPicker?.()
 	}
 })
 
@@ -58,15 +44,15 @@ onMounted(() => {
  */
 async function setCustom(): Promise<void> {
 	// Handle input cleared or invalid date
-	if (!(customDueDate.value instanceof Date) || isNaN(customDueDate.value.getTime())) {
+	if (!isValid.value) {
 		showError(t('files_reminders', 'Please choose a valid date & time'))
 		return
 	}
 
 	try {
-		await setReminder(props.node.fileid!, customDueDate.value)
+		await setReminder(props.node.fileid!, customDueDate.value!)
 		const node = props.node.clone()
-		node.attributes['reminder-due-date'] = customDueDate.value.toISOString()
+		node.attributes['reminder-due-date'] = customDueDate.value!.toISOString()
 		emitEventBus('files:node:updated', node)
 		showSuccess(t('files_reminders', 'Reminder set for "{fileName}"', { fileName: props.node.displayname }))
 		onClose()
@@ -100,14 +86,6 @@ function onClose(): void {
 	opened.value = false
 	emit('close')
 }
-
-/**
- * Validate the input on change
- */
-function onInput(): void {
-	const input = document.getElementById('set-custom-reminder') as HTMLInputElement
-	isValid.value = input.checkValidity()
-}
 </script>
 
 <template>
@@ -124,12 +102,12 @@ function onInput(): void {
 			@submit.prevent="setCustom">
 			<NcDateTimePickerNative
 				id="set-custom-reminder"
+				ref="picker"
 				v-model="customDueDate"
 				:label="t('files_reminders', 'Reminder at custom date & time')"
 				:min="nowDate"
 				:required="true"
-				type="datetime-local"
-				@input="onInput" />
+				type="datetime-local" />
 
 			<NcNoteCard v-if="isValid && customDueDate" type="info">
 				{{ t('files_reminders', 'We will remind you of this file') }}
