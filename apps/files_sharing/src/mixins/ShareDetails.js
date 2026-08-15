@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { ATOMIC_PERMISSIONS } from '../lib/SharePermissionsToolBox.js'
+import { ATOMIC_PERMISSIONS, subtractPermissions } from '../lib/SharePermissionsToolBox.js'
 import Share from '../models/Share.ts'
 import Config from '../services/ConfigService.ts'
 import logger from '../services/logger.ts'
@@ -30,9 +30,10 @@ export default {
 
 			if (this.fileInfo.type !== 'dir') {
 				const originalPermissions = share.permissions
-				const strippedPermissions = originalPermissions
-					& ~ATOMIC_PERMISSIONS.CREATE
-					& ~ATOMIC_PERMISSIONS.DELETE
+				const strippedPermissions = subtractPermissions(
+					originalPermissions,
+					ATOMIC_PERMISSIONS.CREATE & ATOMIC_PERMISSIONS.DELETE,
+				)
 
 				if (originalPermissions !== strippedPermissions) {
 					logger.debug('Removed create/delete permissions from file share (only valid for folders)')

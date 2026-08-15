@@ -196,6 +196,7 @@ import SharingEntrySimple from '../components/SharingEntrySimple.vue'
 import SharingInput from '../components/SharingInput.vue'
 import SidebarTabExternalSection from '../components/SidebarTabExternal/SidebarTabExternalSection.vue'
 import SidebarTabExternalSectionLegacy from '../components/SidebarTabExternal/SidebarTabExternalSectionLegacy.vue'
+import { ATOMIC_PERMISSIONS, hasPermissions } from '../lib/SharePermissionsToolBox.js'
 import SharingDetailsTab from './SharingDetailsTab.vue'
 import SharingInherited from './SharingInherited.vue'
 import SharingLinkList from './SharingLinkList.vue'
@@ -308,7 +309,7 @@ export default {
 		},
 
 		canReshare() {
-			return !!(this.fileInfo.permissions & OC.PERMISSION_SHARE)
+			return hasPermissions(this.fileInfo.permissions, ATOMIC_PERMISSIONS.SHARE)
 				|| !!(this.reshare && this.reshare.hasSharePermission && this.config.isResharingAllowed)
 		},
 

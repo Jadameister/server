@@ -10,11 +10,12 @@ import AccountPlusSvg from '@mdi/svg/svg/account-plus-outline.svg?raw'
 import LinkSvg from '@mdi/svg/svg/link.svg?raw'
 import { getCurrentUser } from '@nextcloud/auth'
 import { showError } from '@nextcloud/dialogs'
-import { getSidebar, Permission } from '@nextcloud/files'
+import { getSidebar } from '@nextcloud/files'
 import { translate as t } from '@nextcloud/l10n'
 import { ShareType } from '@nextcloud/sharing'
 import { isPublicShare } from '@nextcloud/sharing/public'
 import CircleSvg from '../../../../core/img/apps/circles.svg?raw'
+import { ATOMIC_PERMISSIONS, hasPermissions } from '../lib/SharePermissionsToolBox.js'
 import { generateAvatarSvg } from '../utils/AccountIcon.ts'
 
 import './sharingStatusAction.scss'
@@ -132,14 +133,14 @@ export const action: IFileAction = {
 
 		// You need share permissions to share this file
 		// and read permissions to see the sidebar
-		return (node.permissions & Permission.SHARE) !== 0
-			&& (node.permissions & Permission.READ) !== 0
+		return hasPermissions(node.permissions, ATOMIC_PERMISSIONS.SHARE)
+			&& hasPermissions(node.permissions, ATOMIC_PERMISSIONS.READ)
 	},
 
 	async exec({ nodes }) {
 		// You need read permissions to see the sidebar
 		const node = nodes[0]
-		if ((node.permissions & Permission.READ) !== 0) {
+		if (hasPermissions(node.permissions, ATOMIC_PERMISSIONS.READ)) {
 			const sidebar = getSidebar()
 			sidebar.open(node, 'sharing')
 			return null

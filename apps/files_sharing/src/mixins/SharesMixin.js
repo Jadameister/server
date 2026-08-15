@@ -12,6 +12,7 @@ import PQueue from 'p-queue'
 import { fetchNode } from '../../../files/src/services/WebdavClient.ts'
 import {
 	ATOMIC_PERMISSIONS,
+	subtractPermissions,
 	getBundledPermissions,
 } from '../lib/SharePermissionsToolBox.js'
 import Share from '../models/Share.ts'
@@ -145,7 +146,7 @@ export default {
 				basePermissions.READ_ONLY,
 				basePermissions.FILE_DROP,
 			]
-			const permissionsWithoutShare = this.share.permissions & ~ATOMIC_PERMISSIONS.SHARE
+			const permissionsWithoutShare = subtractPermissions(this.share.permissions, ATOMIC_PERMISSIONS.SHARE)
 			return !bundledPermissions.includes(permissionsWithoutShare)
 		},
 		maxExpirationDateEnforced() {
