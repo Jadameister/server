@@ -42,6 +42,8 @@ import IconTune from 'vue-material-design-icons/Tune.vue'
 import {
 	ATOMIC_PERMISSIONS,
 	getBundledPermissions,
+	hasPermissions,
+	subtractPermissions,
 } from '../lib/SharePermissionsToolBox.js'
 import ShareDetails from '../mixins/ShareDetails.js'
 import SharesMixin from '../mixins/SharesMixin.js'
@@ -99,14 +101,14 @@ export default {
 
 		preSelectedOption() {
 			// We remove the share permission for the comparison as it is not relevant for bundled permissions.
-			const permissionsWithoutShare = this.share.permissions & ~ATOMIC_PERMISSIONS.SHARE
+			const permissionsWithoutShare = subtractPermissions(this.share.permissions, ATOMIC_PERMISSIONS.SHARE)
 			const basePermissions = getBundledPermissions(true)
-			if (permissionsWithoutShare === basePermissions.READ_ONLY) {
-				return this.canViewText
-			} else if (permissionsWithoutShare === basePermissions.ALL || permissionsWithoutShare === basePermissions.ALL_FILE) {
+			if (hasPermissions(permissionsWithoutShare, basePermissions.ALL) || hasPermissions(permissionsWithoutShare, basePermissions.ALL_FILE)) {
 				return this.canEditText
-			} else if (permissionsWithoutShare === basePermissions.FILE_DROP) {
+			} else if (hasPermissions(permissionsWithoutShare, basePermissions.FILE_DROP)) {
 				return this.fileDropText
+			} else if (hasPermissions(permissionsWithoutShare, basePermissions.READ_ONLY)) {
+				return this.canViewText
 			}
 
 			return this.customPermissionsText

@@ -333,6 +333,7 @@ import {
 	ATOMIC_PERMISSIONS,
 	getBundledPermissions,
 	hasPermissions,
+	subtractPermissions,
 } from '../lib/SharePermissionsToolBox.js'
 import ShareRequests from '../mixins/ShareRequests.js'
 import SharesMixin from '../mixins/SharesMixin.js'
@@ -622,7 +623,7 @@ export default {
 		},
 
 		hasFileDropPermissions() {
-			return this.share.permissions === this.bundledPermissions.FILE_DROP
+			return hasPermissions(this.share.permissions, this.bundledPermissions.FILE_DROP)
 		},
 
 		shareButtonText() {
@@ -1028,7 +1029,7 @@ export default {
 		handleDefaultPermissions() {
 			if (this.isNewShare) {
 				const defaultPermissions = this.config.defaultPermissions
-				const permissionsWithoutShare = defaultPermissions & ~ATOMIC_PERMISSIONS.SHARE
+				const permissionsWithoutShare = subtractPermissions(defaultPermissions, ATOMIC_PERMISSIONS.SHARE)
 				const basePermissions = getBundledPermissions(true)
 				if (permissionsWithoutShare === basePermissions.READ_ONLY
 					|| permissionsWithoutShare === basePermissions.ALL
@@ -1083,7 +1084,7 @@ export default {
 				this.share.permissions = sharePermissionsSet
 			}
 
-			if (!this.isFolder && this.share.permissions === this.bundledPermissions.ALL) {
+			if (!this.isFolder && hasPermissions(this.share.permissions, this.bundledPermissions.ALL)) {
 				// It's not possible to create an existing file.
 				this.share.permissions = this.bundledPermissions.ALL_FILE
 			}

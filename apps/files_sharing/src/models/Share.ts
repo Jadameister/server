@@ -4,6 +4,7 @@
  */
 
 import type { ShareType } from '@nextcloud/sharing'
+import { ATOMIC_PERMISSIONS, hasPermissions } from '../lib/SharePermissionsToolBox.js'
 import type { ShareAttribute } from '../sharing.d.ts'
 
 import logger from '../services/logger.ts'
@@ -384,35 +385,35 @@ export default class Share {
 	 * Does this share have READ permissions
 	 */
 	get hasReadPermission(): boolean {
-		return !!((this.permissions & window.OC.PERMISSION_READ))
+		return hasPermissions(this.permissions, ATOMIC_PERMISSIONS.READ)
 	}
 
 	/**
 	 * Does this share have CREATE permissions
 	 */
 	get hasCreatePermission(): boolean {
-		return !!((this.permissions & window.OC.PERMISSION_CREATE))
+		return hasPermissions(this.permissions, ATOMIC_PERMISSIONS.CREATE)
 	}
 
 	/**
 	 * Does this share have DELETE permissions
 	 */
 	get hasDeletePermission(): boolean {
-		return !!((this.permissions & window.OC.PERMISSION_DELETE))
+		return hasPermissions(this.permissions, ATOMIC_PERMISSIONS.DELETE)
 	}
 
 	/**
 	 * Does this share have UPDATE permissions
 	 */
 	get hasUpdatePermission(): boolean {
-		return !!((this.permissions & window.OC.PERMISSION_UPDATE))
+		return hasPermissions(this.permissions, ATOMIC_PERMISSIONS.UPDATE)
 	}
 
 	/**
 	 * Does this share have SHARE permissions
 	 */
 	get hasSharePermission(): boolean {
-		return !!((this.permissions & window.OC.PERMISSION_SHARE))
+		return hasPermissions(this.permissions, ATOMIC_PERMISSIONS.SHARE)
 	}
 
 	/**

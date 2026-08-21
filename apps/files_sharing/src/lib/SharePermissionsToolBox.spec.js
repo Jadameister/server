@@ -144,4 +144,57 @@ describe('SharePermissionsToolBox', () => {
 		// BUNDLED_PERMISSIONS.ALL_FILE already includes SHARE
 		expect(BUNDLED_PERMISSIONS.ALL_FILE).toBe(permissionsWithShare.ALL_FILE)
 	})
+
+	describe('helpers used by the sharing UI', () => {
+		test('subtractPermissions removes a single permission', () => {
+			expect(subtractPermissions(BUNDLED_PERMISSIONS.ALL, ATOMIC_PERMISSIONS.SHARE))
+				.toBe(BUNDLED_PERMISSIONS.ALL & ~ATOMIC_PERMISSIONS.SHARE)
+		})
+
+		test('subtractPermissions removes several permissions at once', () => {
+			expect(subtractPermissions(BUNDLED_PERMISSIONS.ALL, ATOMIC_PERMISSIONS.CREATE | ATOMIC_PERMISSIONS.DELETE))
+				.toBe(BUNDLED_PERMISSIONS.ALL & ~ATOMIC_PERMISSIONS.CREATE & ~ATOMIC_PERMISSIONS.DELETE)
+		})
+
+		test('subtractPermissions is a no-op when the permission is absent', () => {
+			expect(subtractPermissions(BUNDLED_PERMISSIONS.READ_ONLY, ATOMIC_PERMISSIONS.DELETE))
+				.toBe(BUNDLED_PERMISSIONS.READ_ONLY)
+		})
+
+		test('addPermissions adds a missing permission', () => {
+			expect(addPermissions(BUNDLED_PERMISSIONS.READ_ONLY, ATOMIC_PERMISSIONS.UPDATE))
+				.toBe(ATOMIC_PERMISSIONS.READ | ATOMIC_PERMISSIONS.UPDATE)
+		})
+
+		test('read is reported on an all-permissions share', () => {
+			expect(hasPermissions(BUNDLED_PERMISSIONS.ALL, ATOMIC_PERMISSIONS.READ)).toBe(true)
+		})
+
+		test('update is reported on an all-permissions share', () => {
+			expect(hasPermissions(BUNDLED_PERMISSIONS.ALL, ATOMIC_PERMISSIONS.UPDATE)).toBe(true)
+		})
+
+		test('create is reported on an all-permissions share', () => {
+			expect(hasPermissions(BUNDLED_PERMISSIONS.ALL, ATOMIC_PERMISSIONS.CREATE)).toBe(true)
+		})
+
+		test('update is not reported on a read-only share', () => {
+			expect(hasPermissions(BUNDLED_PERMISSIONS.READ_ONLY, ATOMIC_PERMISSIONS.UPDATE)).toBe(false)
+		})
+
+		test('create is not reported on a read-only share', () => {
+			expect(hasPermissions(BUNDLED_PERMISSIONS.READ_ONLY, ATOMIC_PERMISSIONS.CREATE)).toBe(false)
+		})
+
+		test('share is not reported once removed from the bundle', () => {
+			const permissions = subtractPermissions(BUNDLED_PERMISSIONS.ALL, ATOMIC_PERMISSIONS.SHARE)
+			expect(hasPermissions(permissions, ATOMIC_PERMISSIONS.SHARE)).toBe(false)
+		})
+
+		test('an empty set reports no permission at all', () => {
+			expect(hasPermissions(ATOMIC_PERMISSIONS.NONE, ATOMIC_PERMISSIONS.READ)).toBe(false)
+			expect(hasPermissions(ATOMIC_PERMISSIONS.NONE, ATOMIC_PERMISSIONS.UPDATE)).toBe(false)
+			expect(hasPermissions(ATOMIC_PERMISSIONS.NONE, ATOMIC_PERMISSIONS.CREATE)).toBe(false)
+		})
+	})
 })

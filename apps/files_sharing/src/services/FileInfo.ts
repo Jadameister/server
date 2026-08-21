@@ -5,7 +5,7 @@
 
 import type { Attribute, INode } from '@nextcloud/files'
 
-import { Permission } from '@nextcloud/files'
+import { ATOMIC_PERMISSIONS, hasPermissions } from '../lib/SharePermissionsToolBox.js'
 
 interface RawLegacyFileInfo {
 	id: number
@@ -71,7 +71,7 @@ export default function(node: INode): LegacyFileInfo {
 			return this.mimetype === 'httpd/unix-directory'
 		},
 		canEdit() {
-			return Boolean(this.permissions & Permission.UPDATE)
+			return hasPermissions(this.permissions, ATOMIC_PERMISSIONS.UPDATE)
 		},
 		canDownload() {
 			for (const i in this.shareAttributes) {
