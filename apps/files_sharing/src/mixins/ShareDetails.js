@@ -32,7 +32,7 @@ export default {
 				const originalPermissions = share.permissions
 				const strippedPermissions = subtractPermissions(
 					originalPermissions,
-					ATOMIC_PERMISSIONS.CREATE & ATOMIC_PERMISSIONS.DELETE,
+					ATOMIC_PERMISSIONS.DELETE,
 				)
 
 				if (originalPermissions !== strippedPermissions) {
