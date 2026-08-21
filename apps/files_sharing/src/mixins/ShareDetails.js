@@ -28,6 +28,7 @@ export default {
 				share = this.mapShareRequestToShareObject(shareRequestObject)
 			}
 
+			
 			if (this.fileInfo.type !== 'dir') {
 				const originalPermissions = share.permissions
 				const strippedPermissions = subtractPermissions(
